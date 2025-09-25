@@ -14,7 +14,8 @@ def create_app():
     app.config['DEBUG'] = os.getenv('FLASK_DEBUG', 'True').lower() == 'true'
     
     # Enable CORS
-    CORS(app, origins=['http://localhost:3000', 'http://localhost:3001'])
+    cors_origins = os.getenv('CORS_ORIGINS', 'http://localhost:3000,http://localhost:3001').split(',')
+    CORS(app, origins=cors_origins)
     
     # Register blueprints
     app.register_blueprint(trends_bp, url_prefix='/api/trends')

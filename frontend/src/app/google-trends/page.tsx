@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Search, TrendingUp, Globe, Calendar, Users, BarChart3, Map, Filter, Download, Share2 } from 'lucide-react';
-import GoogleTrendsChart from '@/components/GoogleTrendsChart';
+import { Search, TrendingUp, Globe, Calendar, Users, BarChart3, Map, Filter, Download, Share2, Plus, X } from 'lucide-react';
 
 interface TrendData {
   date: string;
