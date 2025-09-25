@@ -1,0 +1,102 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  username  String   @unique
+  name      String?
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  searches    Search[]
+  dashboards  Dashboard[]
+  alerts      TrendAlert[]
+  
+  @@map("users")
+}
+
+model Search {
+  id          String   @id @default(cuid())
+  keywords    String   // JSON string of keywords array
+  timeframe   String   @default("today 12-m")
+  geography   String   @default("")
+  category    String   @default("all")
+  searchedAt  DateTime @default(now())
+  
+  // Relations
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  results     SearchResult[]
+  
+  @@map("searches")
+}
+
+model SearchResult {
+  id         String   @id @default(cuid())
+  keyword    String
+  data       Json     // Store trend data as JSON
+  timestamp  DateTime @default(now())
+  
+  // Relations
+  searchId   String
+  search     Search   @relation(fields: [searchId], references: [id], onDelete: Cascade)
+  
+  @@map("search_results")
+}
+
+model Dashboard {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  isPublic    Boolean  @default(false)
+  widgets     Json     // Store dashboard configuration as JSON
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("dashboards")
+}
+
+model TrendAlert {
+  id          String   @id @default(cuid())
+  keywords    String   // JSON string of keywords array
+  threshold   Int      @default(50)
+  condition   String   @default("above") // above, below, rising, falling
+  isActive    Boolean  @default(true)
+  lastCheck   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("trend_alerts")
+}
+
+model TrendingTopic {
+  id          String   @id @default(cuid())
+  keyword     String   @unique
+  category    String
+  country     String   @default("US")
+  traffic     Int      @default(0)
+  relatedData Json?    // Store related topics/queries
+  lastUpdated DateTime @default(now())
+  
+  @@map("trending_topics")
+}
